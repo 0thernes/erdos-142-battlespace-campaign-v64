@@ -1,0 +1,51 @@
+name: Verify Campaign v64.0 (Zero-Mathlib Lean 4.36.0 + leanchecker + Zero-Float Oracle)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA-256 manifest
+        run: sha256sum --strict -c CHECKSUMS.sha256
+
+      - name: Run zero-float, zero-ast.Div independent Python oracle
+        run: python3 -I -B scripts/verify_v64.py
+
+      - name: Install elan and pinned Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build zero-Mathlib Lean 4.36.0 suite (warningAsError = true)
+        run: lake build CampaignV64 VerifyAxioms
+
+      - name: Audit all 34 crown axioms against committed golden output
+        run: |
+          lake env lean -DwarningAsError=true VerifyAxioms.lean > /tmp/ci_axioms.txt
+          diff -u audit_artifacts/verify_axioms_output.txt /tmp/ci_axioms.txt
+          python3 -I -B -c "
+          import re
+          txt = open('/tmp/ci_axioms.txt', encoding='utf-8').read()
+          assert 'sorryAx' not in txt and 'ofReduceBool' not in txt and 'trustCompiler' not in txt, txt
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          entries = re.findall(r\"'([^']+)' depends on axioms:\s*\[([^\]]*)\]\", txt, re.S)
+          assert len(entries) == 34, f'Expected 34 axiom declarations, got {len(entries)}'
+          for name, raw in entries:
+              axs = {x.strip() for x in raw.split(',') if x.strip()}
+              assert axs <= allowed, f'Disallowed axioms for {name}: {axs}'
+          print('ALL 34 CROWN AXIOM CHECKS PASSED!')
+          "
+
+      - name: Independent standalone kernel replay (leanchecker --fresh)
+        run: lake env leanchecker --fresh CampaignV64

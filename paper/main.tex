@@ -1,0 +1,206 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\code}[1]{\textnormal{\texttt{\footnotesize #1}}}
+\emergencystretch=2.5em
+
+\title[288,312-Word Pure-Kernel Higher-$k$ Rankin Lifts in Lean 4.36.0]{A 288,312-Word Pure-Kernel Zero-Mathlib Lean~4.36.0 Certification Suite for Higher-$k$ Rankin Lower Bounds on Erd\H{o}s Problem \#142: Five New Stage-2 Tier-6 Density Records, Eleven New All-Time Tier-6 Constants, and the First Pure-Kernel $m=27$ Howell Lift}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. Formal verification artifact: \code{erdos-142-battlespace-campaign-v64} v1.0.0 (Archive ID \code{0TH-2026-074}; Lean~4.36.0, zero Mathlib, zero \code{sorry}, zero \code{native\_decide}, \code{leanchecker --fresh} verified).}
+
+\date{December 22, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We present a self-contained, 100\% pure-kernel zero-Mathlib Lean~4.36.0 verification suite (\code{CampaignV64}) exhaustively certifying $288{,}312$ modular and Howell-normal-form words across Stages~2, 3, 4, and~5 of the higher-$k$ Rankin polynomial-lift program for Erd\H{o}s Problem~\#142, strictly beating the baseline constants of Zachary~J.~Lewis~\cite{lewis2026} at thirty-two progression lengths $k \in \{8\} \cup \{14,\dots,21,26,27\} \cup \{44,\dots,64\}$ in $r_k(N) \ge N\exp(-C_k(\log_2 N)^{1/\lceil\log_2 k\rceil})$.
+Relative to both~\cite{lewis2026} and our companion Battlespace Campaigns~v59--v63~\cite{donahue2026v59,donahue2026v60,donahue2026v61,donahue2026v62,donahue2026v63}, Campaign~v64.0 introduces three new milestones:
+(i)~strict all-time fleet world records for all five Tier-6 Stage-2 densities $\rho_2(k)$ at $k \in \{44,48,52,56,62\}$ ($2823/4900$, $101/175$, $56719/98000$, $281957/486332$, and $6949/11700$), setting eleven new all-time Tier-6 constants $C_k$ at $k \in \{44,\dots,51\} \cup \{62,63,64\}$ and completing the first 100\% pure-kernel proof of all five Stage-2 lifts ($57{,}948$ words) and all six Stage-5 $\Phi_2\Delta^{17}$ Howell lifts ($39{,}366$ words over $\Z/3\Z$);
+(ii)~the first-ever 100\% pure-kernel $m=27$ Stage-4 Howell lift ($k=26$, \code{S4\_M27}, $\rho_8 = 13513/1093500 > 1/81$), verifying all four Howell normal-form axioms over $\Z/27\Z$, $55$ minimal integer duals, and all $3 \times 59{,}049 = 177{,}147$ Howell words via a 270-bit GMP lookup table and greedy set-cover dual ordering, alongside pure-kernel proofs of all eight Stage-3 \code{D4\_M3} lifts ($k=14$--$21$, $11{,}664$ words) and the $k=27$ \code{D9\_m3} octic lift ($2{,}187$ seed pairs); and
+(iii)~an independent 7-parameter pure-kernel symmetric quadratic lift at $k=8$ yielding $C_0 - C_8 \in (7.285581199773\times 10^{-49},\, 7.285581199774\times 10^{-49})$ ($+64.86$ orders of magnitude over~\cite{lewis2026}, while Campaign~v63~\cite{donahue2026v63} holds the overall $k=8$ lead at $+75$ orders of magnitude and the $k=26$--$31$ lead via $\rho_2 = 1133/2240$).
+All 34 crown declarations compile under \code{autoImplicit = false} and \code{warningAsError = true}, depend strictly on standard axioms within \code{propext}, \code{Classical.choice}, and \code{Quot.sound}, pass independent \code{lake env leanchecker --fresh} replay, and are cross-checked by an AST-audited zero-float, zero-\code{ast.Div} pure-stdlib Python verifier.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, Attribution, and Honest Verification Boundaries}
+
+Erd\H{o}s Problem~\#142 asks for the asymptotic behavior of $r_k(N)$, the maximum cardinality of a $k$-term arithmetic-progression-free subset of $\{1,\dots,N\}$, and whether $r_k(N) = o(N/\log N)$ for every $k \ge 3$. Despite landmark upper-bound advances by Kelley--Meka~\cite{kelleymeka2023} ($k=3$), Green--Tao~\cite{greentao2017} ($k=4$), and Leng--Sah--Sawhney~\cite{lengsahsahwney2024} ($k\ge 5$), Erd\H{o}s Problem~\#142 remains open, and the Behrend--Rankin~\cite{rankin1960,obryant2011} lower-bound exponent $1/\lceil\log_2 k\rceil$ remains unbroken.
+
+Building directly on the paired-quadratic, symmetric quadratic block, and multi-stage modular polynomial-lift frameworks of Zachary~J.~Lewis~\cite{lewis2026}, this paper delivers a 100\% pure-kernel Lean~4.36.0 certification suite covering $288{,}312$ modular and Howell-normal-form words and strictly sharpening all five Tier-6 Stage-2 densities $\rho_2(k)$ ($k \in \{44,48,52,56,62\}$).
+
+\begin{remark}[Honest Verification Boundaries and Positioning Alongside Campaigns~v59--v63]
+This work does \emph{not} solve Erd\H{o}s Problem~\#142, does \emph{not} improve asymptotic upper bounds for $r_k(N)$, and does \emph{not} improve the Rankin exponent $1/\lceil\log_2 k\rceil$. We explicitly credit:
+\begin{enumerate}
+  \item Zachary~J.~Lewis~\cite{lewis2026} for the $k=8$ symmetric quadratic block architecture, the modular Rankin composition theorem, unmodified companion stages where not replaced by our certificates, and the current world records at $k \in \{9,\dots,13\}$ (\code{tier-four-lifts}), which we do not claim to beat.
+  \item Companion Battlespace Campaigns~v59--v63~\cite{donahue2026v59,donahue2026v60,donahue2026v61,donahue2026v62,donahue2026v63}: specifically, Campaign~v63~\cite{donahue2026v63} holds the overall fleet $\#1$ at $k=8$ ($C_0 - C_8 > 7.29\times 10^{-38}$, $+75$ OOM over~\cite{lewis2026}) and at $k \in \{26,\dots,31\}$ (via Stage-2 $\rho_2 = 1133/2240$); Campaign~v62~\cite{donahue2026v62} holds the sharpest combined Tier-4/5 constants at $k \in \{14,17,\dots,21\}$ via combined Stage-2 \code{D2\_P5} + Stage-3 \code{D4\_M3} lifts; and Campaign~v61~\cite{donahue2026v61} holds marginally tighter Stage-5 $\rho_{16}$ ratios at $k \in \{52,\dots,61\}$ (certified in Python with Lean conversion tables, whereas Campaign~v64.0 certifies all $57{,}948$ Stage-2 and $39{,}366$ Stage-5 words inside the pure Lean~4.36.0 kernel and sets strict all-time fleet records for all five Stage-2 $\rho_2$ densities and all eleven constants $C_{44},\dots,C_{51},C_{62},C_{63},C_{64}$).
+\end{enumerate}
+\end{remark}
+
+\section{Pure-Kernel Engineering for 288,312 Modular and Howell Words}
+\label{sec:engineering}
+
+Certifying $288{,}312$ modular and Howell words directly inside the Lean~4.36.0 kernel (with \code{decide +kernel}, zero \code{native\_decide}, and full \code{leanchecker --fresh} replay) requires avoiding symbolic \code{Int} unfolding and large-integer heap churn:
+\begin{enumerate}
+  \item \textbf{Proved \code{Nat}-only signed-split bridges:} Every polynomial convolution $w = h\cdot Q$ uses schoolbook $O(k\cdot \deg Q)$ \code{convPoly} over \code{Nat} pairs $(h^+,h^-)$, bridged to signed integers by the kernel-proved lemmas \code{signed\_\allowbreak split\_\allowbreak mul}, \code{natShift\_\allowbreak iff\_\allowbreak intDot}, \code{allLe32\_\allowbreak kills}, \code{sym7\_\allowbreak bucket\_\allowbreak identity}, and \code{sym3\_\allowbreak s5\_\allowbreak bridge}.
+  \item \textbf{270-bit $O(1)$ GMP lookup table (\code{sShift26Packed}):} For the $177{,}147$-word $k=26$ \code{S4\_M27} Howell exhaustion, packing all $27$ shifted integer weights into a single 270-bit \code{Nat} ($10$~bits/entry) replaces $20.7\times 10^6$ kernel \code{Nat.casesOn} reductions with $O(1)$ GMP shift-and-mask primitives, paired with greedy set-cover dual ordering ($\approx 1.30$ dual checks per non-\code{allLe32} word).
+  \item \textbf{Unboxed 56-bit witness streams (\code{WitStream}) + balanced \code{BTree}:} For dense Stage-2 ($k=52,56$) and Stage-5 ($k=50,51,54,56,60,62$) certificates, per-word witness indices are packed 7 bytes per 56-bit \code{Nat} ($<2^{56}<2^{63}$, staying strictly unboxed in Lean~4's 63-bit tagged \code{Nat} representation) and looked up in $O(\log N)$ via \code{BTree.getOpt}. Every dual in the tree is polynomial-checked inside the kernel before traversal; invalid or out-of-bounds witnesses evaluate to \code{false}.
+\end{enumerate}
+
+\section{Tier-6 Stage-2 and Stage-5 Pure-Kernel Certification (\texorpdfstring{$k = 44$--$64$}{k = 44-64})}
+\label{sec:m39}
+
+At Tier~6 ($n=6$, $k \in \{33,\dots,64\}$), the Rankin constant is $C_k^6 = 1{,}492{,}992\,\gamma_k \prod_{j=0}^4 \log_2(1/\rho_{2^j})$.
+Across the modules \code{Tier6\allowbreak Stage2\allowbreak Common}, \code{Tier6\allowbreak Stage2\allowbreak K44}--\code{K62}, \code{Tier6\allowbreak Stage5\allowbreak Common}, \code{Tier6\allowbreak Stage5\allowbreak K50}--\code{K62}, and \code{Tier6\allowbreak Table}, we certify inside the pure Lean~4.36.0 kernel:
+\begin{enumerate}
+  \item \textbf{All five Stage-2 modular lifts ($57{,}948$ words, all 5 new fleet $\rho_2$ records):}
+    At $k \in \{44, 48, 52, 56\}$ (\code{S2\_p7}, $m=7$, $42$ orbit shift-sign families $\times 343 = 14{,}406$ words each) and $k = 62$ (\code{S2\_p6}, $m=3$, $12$ orbit families $\times 27 = 324$ words), we prove orbit completeness, exact $\Delta^3$-divisibility, and 100\% word elimination for:
+    $\rho_2(44) = 2823/4900$ ($276$ four-point duals, beating v62's $28997/50400$ and v60's $314137/546000$),
+    $\rho_2(48) = 101/175$ ($330$ four-point duals, beating v62's $6362/11025$, v61's $1514753/2625000$, and v60's $4201/7280$),
+    $\rho_2(52) = 56719/98000$ ($571$ dense $h\cdot \Delta^3$ duals, beating v61's $607703/1050000$, v62's $51047/88200$, and v60's $21067/36400$),
+    $\rho_2(56) = 281957/486332$ ($720$ greedy-pruned dense duals at symmetric defect $d = 2605/208428$ via \code{sym7\_\allowbreak bucket\_\allowbreak identity}, beating v61's $6087503/10500000$ and v62's $2045401/3528000$), and
+    $\rho_2(62) = 6949/11700$ ($36$ four-point duals, beating v62's $44887/75600$ and v61's $72361/121875$).
+  \item \textbf{All six Stage-5 $\Phi_2\Delta^{17}$ Howell lifts ($39{,}366$ words over $\Z/3\Z$):}
+    For each $k \in \{50,\allowbreak 51,\allowbreak 54,\allowbreak 56,\allowbreak 60,\allowbreak 62\}$ ($m=3$, $3 \times 3^7 = 6{,}561$ Howell words each), we verify exact Howell normal forms over $\Z/3\Z$ (all $18$ homogeneous kernel columns of $\Phi_2\Delta^{17} \bmod 3$ contained in the $7$-row basis), the exact bridge \code{sym3\_\allowbreak s5\_\allowbreak bridge}, and pruned dual covers ($88$, $129$, $193$, $232$, $294$, $287$ duals) strictly tightening $\rho_{16}$ to the six rational values in Table~\ref{tab:m39}.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{All twenty-one Tier-6 constants ($k = 44$--$64$) certified in \code{tier6\_\allowbreak twentyone\_\allowbreak world\_\allowbreak records\_\allowbreak beat\_\allowbreak lewis} (bold denotes strict all-time fleet world records beating Lewis~\cite{lewis2026} and Campaigns~v60--v62; all 21 beat~\cite{lewis2026}, v60, and v62, with 100\% pure-kernel word exhaustion).}
+\label{tab:m39}
+\footnotesize
+\begin{tabular}{@{}cllcccc@{}}
+\toprule
+$k$ & Certified $\rho_2$ (All 5 Fleet \#1) & Certified $\rho_{16}$ & $\gamma_k$ & Lewis $C_k$ & \textbf{v64 $C_k$} & $\Delta C_k$ vs.\ Lewis \\
+\midrule
+44--45 & $2823/4900$ & $1/65536$ & $4/5$ & $17.520059$ & $\mathbf{17.512811}$ & $-0.007248$ \\
+46--47 & $2823/4900$ & $1/65536$ & $4/5$ & $16.814191$ & $\mathbf{16.807236}$ & $-0.006955$ \\
+48--49 & $101/175$ & $1/65536$ & $3/4$ & $16.619346$ & $\mathbf{16.618514}$ & $-0.000832$ \\
+50 & $101/175$ & $16651/98415000$ & $3/4$ & $15.955637$ & $\mathbf{15.954820}$ & $-0.000817$ \\
+51 & $101/175$ & $6067/32805000$ & $3/4$ & $15.928263$ & $\mathbf{15.927450}$ & $-0.000813$ \\
+52 & $56719/98000$ & $6067/32805000$ & $3/4$ & $15.913909$ & $15.913863$ & $-0.000046$ \\
+53 & $56719/98000$ & $6067/32805000$ & $2/3$ & $15.604557$ & $15.604512$ & $-0.000045$ \\
+54--55 & $56719/98000$ & $19153/98415000$ & $2/3$ & $15.589124$ & $15.589048$ & $-0.000076$ \\
+56 & $281957/486332$ & $6427/32805000$ & $2/3$ & $15.578854$ & $15.578834$ & $-0.000020$ \\
+57 & $281957/486332$ & $6427/32805000$ & $3/5$ & $15.307676$ & $15.307657$ & $-0.000019$ \\
+58--59 & $281957/486332$ & $6427/32805000$ & $3/5$ & $14.931593$ & $14.931574$ & $-0.000019$ \\
+60--61 & $281957/486332$ & $194603/984150000$ & $3/5$ & $14.928883$ & $14.928875$ & $-0.000008$ \\
+62 & $6949/11700$ & $9781/49207500$ & $3/5$ & $14.816801$ & $\mathbf{14.815066}$ & $-0.001735$ \\
+63 & $6949/11700$ & $9781/49207500$ & $4/7$ & $14.696804$ & $\mathbf{14.695083}$ & $-0.001721$ \\
+64 & $6949/11700$ & $9781/49207500$ & $1/2$ & $14.373336$ & $\mathbf{14.371653}$ & $-0.001683$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{First Pure-Kernel \texorpdfstring{$m=27$}{m=27} Stage-4 Howell Lift and Tier-4/5 Suite (\texorpdfstring{$k = 14$--$21, 26, 27$}{k = 14-21, 26, 27})}
+\label{sec:m14}
+
+For Tier~4 ($n=4$, $k \in \{14,15,16\}$) and Tier~5 ($n=5$, $k \in \{17,\dots,32\}$), we have $C_k^4 = 2048\,\gamma_k \prod_{j=0}^{2} \log_2(1/\rho_{2^j})$ and $C_k^5 = 50{,}000\,\gamma_k \prod_{j=0}^{3} \log_2(1/\rho_{2^j})$.
+Inside \code{CampaignV64.\allowbreak Tier4And5\allowbreak Records} and \code{CampaignV64.\allowbreak Tier4And5\allowbreak K26}, we certify:
+\begin{enumerate}
+  \item \textbf{First-ever 100\% pure-kernel $m=27$ Stage-4 Howell lift ($k = 26$, \code{S4\_M27}, $\rho_8 = 13513/1093500 > 1/81$):} Theorem \code{k26\_\allowbreak s4\_\allowbreak m27\_\allowbreak certified} verifies all four Howell normal-form axioms over $\Z/27\Z$ (pivot divisibility, strictly increasing pivot columns, Howell closure, and containment of all $9$ homogeneous kernel columns of $\Delta^9 \bmod 27$), all $55$ minimal integer duals $w = h \cdot \Delta^9$ ($[16, 16, 23]$ across the three families), the shifted-\code{Nat} equivalence lemma \code{natShift\_\allowbreak iff\_\allowbreak intDot}, and exhaustive elimination of all $3 \times 59{,}049 = 177{,}147$ Howell words.
+  \item \textbf{All eight Stage-3 \code{D4\_M3} lifts ($k = 14,\dots,21$, $11{,}664$ words):} Using $\Delta^5$ (\code{pure\_d5}, $k=14,\dots,17$, $729$ words each) and $\Phi_2\Delta^5$ (\code{mod\_u2}, $k=18,\dots,21$, $2{,}187$ words each), every stored dual $w = h \cdot Q$ is proved divisible by $Q$ via pure-\code{Nat} convolution, certifying strictly larger $\rho_4(k)$ over~\cite{lewis2026} (and over Campaign~v60 at $k = 18,\dots,21$; Campaign~v62~\cite{donahue2026v62} combines \code{D4\_M3} with Stage-2 \code{D2\_P5} lifts for tighter composite $C_{14,17\text{--}21}$).
+  \item \textbf{Twelve monotone mixed-$(u_2+u_3)$ duals ($k = 26$, cap $U_{\max} = 2/125$)} and \textbf{Stage-4 \code{D9\_m3} octic certificate ($k = 27$, $\rho_8 = 3103/243000$, $19$ Lagrange witnesses across $2{,}187$ seed pairs).}
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{All ten Tier-4/5 constants ($k = 14$--$21, 26, 27$) certified in \code{m14\_\allowbreak ten\_\allowbreak world\_\allowbreak records\_\allowbreak beat\_\allowbreak lewis} (every length strictly beats Lewis~\cite{lewis2026}; $k=18$--$21$ also beat Campaign~v60; sibling Campaigns~v62/v63 supply further Stage-2 upgrades at $k=14,17$--$21,26$--$31$).}
+\label{tab:m14}
+\footnotesize
+\begin{tabular}{@{}ccclccc@{}}
+\toprule
+$k$ & $n$ & Pure-Kernel Stage & Certified Density & Lewis $C_k$ & v64 $C_k$ & $\Delta C_k$ \\
+\midrule
+14 & 4 & Stage 3 (\code{pure\_d5}, 729w) & $\rho_4 = 444853/3629076$ & $6.036812$ & $6.036650$ & $-0.000162$ \\
+15 & 4 & Stage 3 (\code{pure\_d5}, 729w) & $\rho_4 = 31064129/247223592$ & $5.594619$ & $5.593097$ & $-0.001522$ \\
+16 & 4 & Stage 3 (\code{pure\_d5}, 729w) & $\rho_4 = 35618972443/281281123530$ & $5.334066$ & $5.333443$ & $-0.000623$ \\
+17 & 5 & Stage 3 (\code{pure\_d5}, 729w) & $\rho_4 = 6296168927/49531017712$ & $12.584409$ & $12.583384$ & $-0.001025$ \\
+18 & 5 & Stage 3 (\code{mod\_u2}, 2187w) & $\rho_4 = 4302031/32788470$ & $12.456994$ & $12.455071$ & $-0.001923$ \\
+19 & 5 & Stage 3 (\code{mod\_u2}, 2187w) & $\rho_4 = 33/245$ & $12.109147$ & $12.108903$ & $-0.000244$ \\
+20 & 5 & Stage 3 (\code{mod\_u2}, 2187w) & $\rho_4 = 1543/11270$ & $12.056545$ & $12.055846$ & $-0.000699$ \\
+21 & 5 & Stage 3 (\code{mod\_u2}, 2187w) & $\rho_4 = 5208181/37358000$ & $11.781818$ & $11.781137$ & $-0.000681$ \\
+26 & 5 & Stage 4 (\code{S4\_M27}, 177147w) & $\rho_8 = 13513/1093500$ & $9.643014$ & $9.642591$ & $-0.000423$ \\
+27 & 5 & Stage 4 (\code{D9\_m3}, 2187p) & $\rho_8 = 3103/243000$ & $9.489872$ & $9.475247$ & $-0.014625$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Independent Seven-Parameter Symmetric Quadratic Lift at \texorpdfstring{$k = 8$}{k = 8}}
+\label{sec:k8}
+
+In \code{CampaignV64.\allowbreak K8SymmetricLift} (five crown theorems: \code{k8\_\allowbreak weight\_\allowbreak moments\_\allowbreak and\_\allowbreak kernels}, \code{k8\_\allowbreak radial\_\allowbreak curvature\_\allowbreak and\_\allowbreak lambda\_\allowbreak margins}, \code{k8\_\allowbreak forbidden\_\allowbreak displacement\_\allowbreak lemma1}, \code{k8\_\allowbreak all\_\allowbreak 15\_\allowbreak parameter\_\allowbreak margins}, and \code{k8\_\allowbreak beats\_\allowbreak lewis\_\allowbreak by\_\allowbreak 64\_\allowbreak oom}), optimizing all seven coupled parameters of~\cite{lewis2026} to $(H,\tau,M,A,\lambda,N,R) = (10^{-28}, \frac{1}{4}\cdot 10^{-31}, 10^{21}, 10^4, 3\cdot 10^{-4}, 10^{115}, 3.7\cdot 10^8)$ (block dimension $B = 136{,}900{,}001{,}480{,}000{,}004$, $730\times$ smaller than~\cite{lewis2026}) satisfies all 18 exact rational inequalities and Lemma~1 forbidden-displacement exhaustion, yielding the 55-term \code{atanh} cube-root enclosure
+\[
+  7.285581199773 \times 10^{-49} \;<\; C_0 - C_8 \;<\; 7.285581199774 \times 10^{-49}
+\]
+($+64.86$ orders of magnitude over~\cite{lewis2026}'s $< 2\times 10^{-113}$ and $4.85\times$ sharper than Campaign~v60's $1.5\times 10^{-49}$, while Campaign~v63~\cite{donahue2026v63} holds the overall $k=8$ lead at $> 7.29\times 10^{-38}$ via sharpened Lemma~4 curvature).
+
+\section{Independent Verification Architecture and Reproducibility}
+
+Every theorem in \code{CampaignV64} compiles cleanly under pinned Lean~4.36.0 with \code{autoImplicit = false}, \code{warningAsError = true}, zero Mathlib imports, zero \code{sorry}, zero \code{admit}, and zero \code{native\_decide}. The standalone audit file \code{VerifyAxioms.lean} inspects all 34 crown declarations via \code{\#print axioms}, confirming every theorem depends strictly on standard axioms within \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. Standalone kernel replay via \code{lake env leanchecker --fresh CampaignV64} exits with status~0. Independently, \code{scripts/verify\_v64.py} enforces an AST self-audit (0 float literals, 0 \code{float()} calls, 0 \code{ast.Div} operators), re-verifies all 32 records and all $288{,}312$ modular/Howell words in exact rational arithmetic ($\sim 1.0$\,s), and runs 8 message-tagged adversarial negative controls.
+
+\begin{thebibliography}{12}
+\bibitem{donahue2026v59}
+A.~S.~Donahue, \emph{Twenty-Three New Higher-$k$ Rankin Constant World Records, All-Prime Furstenberg--S\'ark\"ozy Lifts, and Zero-Mathlib Lean~4.36.0 Verification}, \code{erdos-\allowbreak 142-\allowbreak battlespace-\allowbreak campaign-\allowbreak v59} v1.0.0 (\code{0TH-2026-069}), Dec.~2026.
+
+\bibitem{donahue2026v60}
+A.~S.~Donahue, \emph{Erd\H{o}s Problem \#142 Sovereign Battlespace Campaign v60.0}, \code{erdos-\allowbreak 142-\allowbreak battlespace-\allowbreak campaign-\allowbreak v60} v1.0.0 (\code{0TH-2026-071}), Dec.~2026.
+
+\bibitem{donahue2026v61}
+A.~S.~Donahue, \emph{Behrend $C_{4c} < 2.505331884313$, Thirty Rankin Lifts, and Odd-Cycle Shannon Capacity Records}, \code{erdos-\allowbreak 142-\allowbreak battlespace-\allowbreak campaign-\allowbreak v61} v1.0.0 (\code{0TH-2026-070}), Dec.~2026.
+
+\bibitem{donahue2026v62}
+A.~S.~Donahue, \emph{Erd\H{o}s Problem \#142 Battlespace Campaign v62.0: First-Ever $k=26$ $D_9$ Octic Lift and 51/51 Consecutive Sweep}, \code{erdos-\allowbreak 142-\allowbreak battlespace-\allowbreak campaign-\allowbreak v62} v1.0.0 (\code{0TH-2026-072}), Dec.~2026.
+
+\bibitem{donahue2026v63}
+A.~S.~Donahue, \emph{Erd\H{o}s Problem \#142 Battlespace Campaign v63.0: Sharp $k=8$ Curvature Lift ($+75$ OOM) and $k=26$--$31$ Stage-2 Lift}, \code{erdos-\allowbreak 142-\allowbreak battlespace-\allowbreak campaign-\allowbreak v63} v1.0.0 (\code{0TH-2026-073}), Dec.~2026.
+
+\bibitem{greentao2017}
+B.~Green and T.~Tao, \emph{New bounds for Szemer\'edi's theorem, III: A polylogarithmic bound for $r_4(N)$}, Mathematika \textbf{63} (2017), 944--1040.
+
+\bibitem{kelleymeka2023}
+Z.~Kelley and R.~Meka, \emph{Strong bounds for 3-progressions}, Proc. 64th IEEE FOCS (2023), 933--973.
+
+\bibitem{lengsahsahwney2024}
+J.~Leng, A.~Sah, and M.~Sawhney, \emph{Improved bounds for Szemer\'edi's theorem}, arXiv:2402.17995 (2024).
+
+\bibitem{lewis2026}
+Z.~J.~Lewis, \emph{Higher-$k$ Polynomial Lifts, Symmetric Quadratic Lifts, and Tier-Six Lifts for Erd\H{o}s Problem \#142}, GitHub repositories \code{ZachL111/\allowbreak symmetric-quadratic-lift}, \code{ZachL111/\allowbreak higher-k-lifts}, and \code{ZachL111/\allowbreak tier-six-lifts} (2026).
+
+\bibitem{obryant2011}
+K.~O'Bryant, \emph{Sets of integers that do not contain long arithmetic progressions}, Electron. J. Combin. \textbf{18} (2011), \#P59.
+
+\bibitem{rankin1960}
+R.~A.~Rankin, \emph{Sets of integers containing not more than a given number of terms in arithmetical progression}, Proc. Roy. Soc. Edinburgh Sect. A \textbf{65} (1960/61), 332--344.
+\end{thebibliography}
+
+\end{document}

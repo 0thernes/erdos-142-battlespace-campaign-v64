@@ -1,0 +1,5 @@
+=== LIVE SORRY TAMPER CONTROL ===
+warningAsError exit code: 1 (expected non-zero)
+axiom probe output:
+_tmp_sorry_tamper.lean:1:8: warning: declaration uses `sorry`
+'bad_claim' depends on axioms: [sorryAx]

@@ -1,0 +1,22 @@
+{
+  "title": "Erdos Problem #142 Battlespace Campaign v64.0: 288,312-Word Pure-Kernel Lean 4.36.0 Higher-k Rankin Certification Suite",
+  "upload_type": "software",
+  "description": "Zero-Mathlib Lean 4.36.0 formalization and exact rational certificate suite exhaustively verifying 288,312 modular and Howell-normal-form words across Stages 2, 3, 4, and 5 for higher-k Rankin lower bounds on Erdos Problem #142, setting 5 new all-time Tier-6 Stage-2 density records (k=44,48,52,56,62), 11 new all-time Tier-6 constants (k=44..51,62..64), and the first pure-kernel m=27 Stage-4 Howell lift (k=26, 177,147 words).",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, Washington, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "keywords": [
+    "Erdos Problem 142",
+    "Rankin lower bounds",
+    "Lean 4",
+    "formal verification",
+    "Howell normal form",
+    "additive combinatorics"
+  ]
+}

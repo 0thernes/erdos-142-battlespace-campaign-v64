@@ -1,0 +1,15 @@
+Campaign v64.0 Local Independent Kernel Replay Receipt
+======================================================
+Toolchain: leanprover/lean4:v4.36.0 (Zero Mathlib, autoImplicit = false, warningAsError = true)
+Command 1: lake build CampaignV64 VerifyAxioms -> exit 0 (59/59 jobs, 0 warnings)
+Command 2: lake env lean -DwarningAsError=true VerifyAxioms.lean -> exit 0 (34/34 declarations strictly in [propext, Classical.choice, Quot.sound])
+Command 3: lake env leanchecker CampaignV64 -> exit 0 (458.39s)
+Command 4: lake env leanchecker --fresh CampaignV64.Tier6Stage5K62 -> exit 0 (89.85s)
+Command 5: lake env leanchecker --fresh CampaignV64 -> exit 0 (890.25s)
+Command 6: python3 -I -B scripts/verify_v64.py -> exit 0 (0.995s, 0 floats, 0 ast.Div, 8/8 negative controls rejected)
+Total modular and Howell words certified inside the pure Lean 4.36.0 kernel: 288,312
+  - Stage-3 D4_M3 (k=14..21): 11,664 words
+  - Stage-4 k=26 S4_M27 Howell (m=27): 177,147 words
+  - Stage-4 k=27 D9_m3 octic: 2,187 seed pairs
+  - Stage-2 Tier-6 (k=44, 48, 52, 56, 62): 57,948 words
+  - Stage-5 Tier-6 Phi_2 Delta^17 Howell (k=50, 51, 54, 56, 60, 62): 39,366 words

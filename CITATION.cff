@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "Erdős Problem #142 Battlespace Campaign v64.0: 288,312-Word Pure-Kernel Lean 4.36.0 Higher-k Rankin Certification Suite"
+message: "If you use this formalization or certificate dataset, please cite it using these metadata."
+type: software
+version: "1.0.0"
+date-released: "2026-12-22"
+license: "Apache-2.0"
+repository-code: "https://github.com/0thernes/erdos-142-battlespace-campaign-v64"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+    email: "0_0@0thernes.art"
+keywords:
+  - "Erdős Problem 142"
+  - "Rankin lower bounds"
+  - "arithmetic progressions"
+  - "Lean 4"
+  - "formal verification"
+  - "Howell normal form"
+  - "zero-Mathlib"
